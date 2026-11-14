@@ -242,11 +242,11 @@ namespace geode {
             constexpr explicit OkContainer(OkType& ok) noexcept : m_ok(ok) {}
 
         public:
-            constexpr std::reference_wrapper<OkType> unwrap() && noexcept {
+            constexpr OkType& unwrap() && noexcept {
                 return m_ok;
             }
 
-            constexpr std::reference_wrapper<OkType> unwrap() const& noexcept {
+            constexpr OkType const& unwrap() const& noexcept {
                 return m_ok;
             }
 
@@ -332,11 +332,11 @@ namespace geode {
             constexpr explicit ErrContainer(ErrType& err) noexcept : m_err(err) {}
 
         public:
-            constexpr std::reference_wrapper<ErrType> unwrap() && noexcept {
+            constexpr ErrType& unwrap() && noexcept {
                 return m_err;
             }
 
-            constexpr std::reference_wrapper<ErrType> unwrap() const& noexcept {
+            constexpr ErrType const& unwrap() const& noexcept {
                 return m_err;
             }
 
@@ -639,7 +639,7 @@ namespace geode {
             constexpr ResultData(
                 std::in_place_index_t<Index> index, ClassType&& ok
             ) noexcept(Index == 0 ? std::is_nothrow_constructible_v<ProtectedOkType, ClassType> : std::is_nothrow_constructible_v<ProtectedErrType, ClassType>) :
-                m_data(index, std::move(ok)) {}
+                m_data(index, std::forward<ClassType>(ok)) {}
 
             template <class OkType2, class ErrType2>
             constexpr ResultData(ResultData<OkType2, ErrType2>&& other
@@ -919,7 +919,7 @@ namespace geode {
             constexpr ResultData(
                 std::in_place_index_t<Index> index, ClassType&& err
             ) noexcept(std::is_nothrow_constructible_v<ProtectedErrType, ClassType>) :
-                m_data(index, std::move(err)) {}
+                m_data(index, std::forward<ClassType>(err)) {}
 
             template <std::size_t Index>
             constexpr ResultData(std::in_place_index_t<Index> index) noexcept : m_data(index) {}
@@ -1056,7 +1056,7 @@ namespace geode {
             constexpr ResultData(
                 std::in_place_index_t<Index> index, ClassType&& ok
             ) noexcept(std::is_nothrow_constructible_v<ProtectedOkType, ClassType>) :
-                m_data(index, std::move(ok)) {}
+                m_data(index, std::forward<ClassType>(ok)) {}
 
             template <std::size_t Index>
             constexpr ResultData(std::in_place_index_t<Index> index) noexcept : m_data(index) {}
