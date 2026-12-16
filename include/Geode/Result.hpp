@@ -157,6 +157,18 @@
     #endif
 #endif
 
+#if !defined(GEODE_RESULT_ASSUME)
+    #if defined(__clang__)
+        #define GEODE_RESULT_ASSUME(expr) __builtin_assume(expr)
+    #elif defined(__GNUC__)
+        #define GEODE_RESULT_ASSUME(expr) ((expr) ? (void)0 : __builtin_unreachable())
+    #elif defined(_MSC_VER)
+        #define GEODE_RESULT_ASSUME(expr) __assume(expr)
+    #else
+        #define GEODE_RESULT_ASSUME(expr) ((void)0)
+    #endif
+#endif
+
 namespace geode {
     template <class OkType, class ErrType>
     class Result;
@@ -702,13 +714,15 @@ namespace geode {
             /// @brief Returns true if the Result is Ok
             /// @return true if the Result is Ok
             constexpr bool isOk() const noexcept {
-                return m_data.index() == 0;
+                auto idx = m_data.index();
+                GEODE_RESULT_ASSUME(idx <= 1);
+                return idx == 0;
             }
 
             /// @brief Returns true if the Result is Err
             /// @return true if the Result is Err
             constexpr bool isErr() const noexcept {
-                return m_data.index() == 1;
+                return !isOk();
             }
 
             /// @brief Unwraps the Ok value from the Result
@@ -966,13 +980,15 @@ namespace geode {
             /// @brief Returns true if the Result is Ok
             /// @return true if the Result is Ok
             constexpr bool isOk() const noexcept {
-                return m_data.index() == 0;
+                auto idx = m_data.index();
+                GEODE_RESULT_ASSUME(idx <= 1);
+                return idx == 0;
             }
 
             /// @brief Returns true if the Result is Err
             /// @return true if the Result is Err
             constexpr bool isErr() const noexcept {
-                return m_data.index() == 1;
+                return !isOk();
             }
 
             /// @brief Unwraps the Result
@@ -1103,13 +1119,15 @@ namespace geode {
             /// @brief Returns true if the Result is Ok
             /// @return true if the Result is Ok
             constexpr bool isOk() const noexcept {
-                return m_data.index() == 0;
+                auto idx = m_data.index();
+                GEODE_RESULT_ASSUME(idx <= 1);
+                return idx == 0;
             }
 
             /// @brief Returns true if the Result is Err
             /// @return true if the Result is Err
             constexpr bool isErr() const noexcept {
-                return m_data.index() == 1;
+                return !isOk();
             }
 
             /// @brief Unwraps the Ok value from the Result
@@ -1298,13 +1316,15 @@ namespace geode {
             /// @brief Returns true if the Result is Ok
             /// @return true if the Result is Ok
             constexpr inline bool isOk() const noexcept {
-                return m_data.index() == 0;
+                auto idx = m_data.index();
+                GEODE_RESULT_ASSUME(idx <= 1);
+                return idx == 0;
             }
 
             /// @brief Returns true if the Result is Err
             /// @return true if the Result is Err
             constexpr inline bool isErr() const noexcept {
-                return m_data.index() == 1;
+                return !isOk();
             }
 
             /// @brief Unwraps the Result
